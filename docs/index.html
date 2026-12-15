@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spaceclean — tiny disk cleaner for the terminal</title>
+<meta name="description" content="spaceclean is a tiny Rust program that shows what fills your disk as charts and removes junk when you ask.">
+<style>
+  :root {
+    --bg: #12141a;
+    --panel: #1a1d26;
+    --line: #2a2e3c;
+    --text: #dfe3ee;
+    --dim: #8b92a8;
+    --green: #9be07a;
+    --amber: #f0c674;
+    --red: #f08a8a;
+    --blue: #8ab4f0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  main { max-width: 880px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 2.2rem; margin: 0 0 4px; letter-spacing: 0.02em; }
+  h1 span { color: var(--green); }
+  h2 { font-size: 1.1rem; margin: 40px 0 12px; color: var(--amber); font-weight: 600; }
+  p { margin: 0 0 14px; }
+  .lead { color: var(--dim); font-size: 1.05rem; margin-bottom: 28px; }
+  pre {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    font: 13px/1.45 "Cascadia Mono", Consolas, ui-monospace, monospace;
+    color: var(--text);
+    margin: 0 0 16px;
+  }
+  code { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; }
+  p code, li code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; font-size: 0.9em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 0.98rem; color: var(--blue); }
+  .card p { margin: 0; color: var(--dim); font-size: 0.93rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; }
+  td code { color: var(--green); white-space: nowrap; }
+  .warn { border-left: 3px solid var(--amber); background: var(--panel); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 0 0 14px; }
+  footer { margin-top: 48px; color: var(--dim); font-size: 0.88rem; border-top: 1px solid var(--line); padding-top: 16px; }
+  a { color: var(--blue); }
+</style>
+</head>
+<body>
+<main>
+  <h1>space<span>clean</span></h1>
+  <p class="lead">A tiny disk space viewer and cleaner for the terminal. It shows what fills your disk as charts, and removes only the junk you pick.</p>
+
+  <h2>What it shows</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Space map</h3>
+      <p>A flame graph style chart. One row per folder level. A block is as wide as its share of the space.</p>
+    </div>
+    <div class="card">
+      <h3>File types pie</h3>
+      <p>A real pie drawn with block characters: images, video, audio, code, docs, archives, apps and other.</p>
+    </div>
+    <div class="card">
+      <h3>Biggest files</h3>
+      <p>The 8 largest files, each with a small bar to show its size.</p>
+    </div>
+    <div class="card">
+      <h3>Junk</h3>
+      <p>Temp files and caches: Windows Temp, browser caches, shader cache, npm, pip and Yarn caches, and loose temp files.</p>
+    </div>
+    <div class="card">
+      <h3>Rebuildable</h3>
+      <p>Build output a rebuild makes again: <code>node_modules</code>, Rust <code>target</code>, <code>.next</code>, <code>venv</code>, <code>__pycache__</code> and more. Kept out of the default clean.</p>
+    </div>
+    <div class="card">
+      <h3>Small and safe</h3>
+      <p>No dependencies. About 400 KB. Nothing is deleted unless you ask.</p>
+    </div>
+  </div>
+
+  <h2>Run it</h2>
+  <pre>cargo build --release
+./target/release/spaceclean            # scan your home folder, change nothing
+./target/release/spaceclean D:\Games   # scan one folder
+./target/release/spaceclean --clean    # ask before removing junk
+./target/release/spaceclean --clean-build   # ask before removing build output</pre>
+  <p>On Windows the binary is <code>target\release\spaceclean.exe</code>.</p>
+
+  <h2>Options</h2>
+  <table>
+    <tr><th>Option</th><th>What it does</th></tr>
+    <tr><td><code>--clean</code></td><td>Remove the junk it finds, after it asks. It never touches build output.</td></tr>
+    <tr><td><code>--clean-build</code></td><td>Remove build output it can prove is rebuildable, after it asks. It never touches junk.</td></tr>
+    <tr><td><code>-y</code>, <code>--yes</code></td><td>Do not ask before removing.</td></tr>
+    <tr><td><code>--no-color</code></td><td>Plain text output.</td></tr>
+    <tr><td><code>-h</code>, <code>--help</code></td><td>Show the help text.</td></tr>
+  </table>
+
+  <h2>Safety</h2>
+  <div class="warn">Nothing is deleted unless you pass <code>--clean</code> or <code>--clean-build</code>. Both ask first. Any answer other than <code>y</code> cancels.</div>
+  <ul>
+    <li>Build folders are found only with a clear name and a marker file. <code>target</code> needs a <code>Cargo.toml</code> next to it. <code>.next</code> needs a <code>package.json</code>. <code>venv</code> needs a <code>pyvenv.cfg</code>.</li>
+    <li>The scanner skips symlinks.</li>
+    <li>It removes only paths it found inside the folder you scanned.</li>
+  </ul>
+
+  <h2>Example output</h2>
+  <pre>  spaceclean  C:\Users\me\project
+
+  SPACE MAP  342 KB in 3 files, 3 folders
+
+  █project 342 KB████████████████████████████████████████████████
+  █docs 293 KB█████████████████████████████████████████████████
+  █big 293 KB███████████████████████████████████████████████
+  each row is one folder level, width is share of the space
+
+  FILE TYPES
+
+             ███████████             ██ apps         293 KB   86%
+         ███████████████████         ██ images      48.8 KB   14%
+       ███████████████████████       ██ other           3 B    0%
+
+  JUNK  3 B in 1 items can go
+
+        3 B    1 files  temp files (*.tmp, *.bak, *~, …)
+
+  nothing was deleted. add --clean to remove it.
+
+  REBUILDABLE  586 KB in 2 folders can be rebuilt
+
+     391 KB    1 files  rs\target
+     195 KB    1 files  app\node_modules
+
+  these folders come back on the next build. add --clean-build to remove them.</pre>
+
+  <h2>Source</h2>
+  <p>Written in Rust with no crates. The code is on <a href="https://github.com/Bindles/spaceclean">GitHub</a>.</p>
+
+  <footer>spaceclean 0.1.0</footer>
+</main>
+</body>
+</html>
